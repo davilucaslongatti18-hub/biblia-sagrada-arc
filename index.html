@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bíblia Sagrada</title>
+
+    <!-- Configurações do App -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#8B4513">
+    <link rel="icon" href="logo.png" type="image/png">
+    
+    <style>
+        :root {
+            --bg-primary: #f8f6f0;
+            --bg-secondary: #ffffff;
+            --text-primary: #2c1810;
+            --text-secondary: #5d4e37;
+            --accent-primary: #8B4513;
+            --accent-secondary: #CD853F;
+            --border-color: #d4c5a9;
+            --verse-bg: #faf8f3;
+            --verse-hover: #f5f2e8;
+            --shadow: rgba(139, 69, 19, 0.1);
+            --nav-bg: #f0ede6;
+            --favorite-color: #DAA520;
+            --success-color: #6b8e23;
+            --warning-bg: #fff8dc;
+            --warning-border: #daa520;
+            --verse-font-size: 16px;
+            --verse-line-height: 1.7;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --text-primary: #e0ddd4;
+            --text-secondary: #c7b99c;
+            --border-color: #4a4440;
+            --verse-bg: #333333;
+            --verse-hover: #404040;
+            --shadow: rgba(0,0,0,0.3);
+            --nav-bg: #262626;
+            --warning-bg: #4a4440;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+        .title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .control-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: var(--verse-hover);
+            border-color: var(--accent-secondary);
+        }
+
+        /* Container principal */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Controles de navegação */
+        .controls {
+            background: var(--bg-secondary);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 2fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        select, input {
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        button {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: var(--accent-secondary);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: var(--text-secondary);
+        }
+
+        /* Conteúdo da Bíblia */
+        .bible-content {
+            background: var(--bg-secondary);
+            padding: 2rem;
+            border-radius: 8px;
+            min-height: 400px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .book-title {
+            font-size: 1.8rem;
+            color: var(--accent-primary);
+            text-align: center;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .chapter-title {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .verse {
+            margin-bottom: 0.75rem;
+            padding: 0.6rem;
+            background: var(--verse-bg);
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-secondary);
+            transition: all 0.2s;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .verse:hover {
+            background: var(--verse-hover);
+            border-left-color: var(--accent-primary);
+        }
+
+        .verse-number {
+            font-weight: bold;
+            color: var(--accent-primary);
+            font-size: 0.85rem;
+            margin-right: 0.4rem;
+            display: inline-block;
+            min-width: 20px;
+        }
+
+        .verse-text {
+            font-size: var(--verse-font-size);
+            line-height: var(--verse-line-height);
+            display: inline;
+        }
+
+        .verse-actions {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            display: flex;
+            gap: 0.2rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .verse:hover .verse-actions {
+            opacity: 1;
+        }
+
+        .action-btn {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .action-btn.favorite.active {
+            background: var(--favorite-color);
+            color: var(--text-primary);
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Resultados de busca */
+        .search-results {
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-results h3 {
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        /* Navegação entre capítulos */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--nav-bg);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-btn {
+            background: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .current-location {
+            font-weight: 500;
+            color: var(--accent-primary);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-left: 10px;
+            border: 2px solid var(--border-color);
+            border-top: 2px solid var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: var(--accent-primary);
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px var(--shadow);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+            max-width: 300px;
+            font-size: 0.9rem;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.success {
+            background: var(--success-color);
+        }
+
+        .toast.error {
+            background: #dc3545;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            transition: right 0.3s ease;
+            z-index: 1001;
+            overflow-y: auto;
+        }
+
+        .sidebar.open {
+            right: 0;
+        }
+
+        .sidebar-header {
+            background: var(--accent-primary);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .sidebar-content {
+            padding: 1rem;
+        }
+
+        .history-item, .favorite-item {
+            background: var(--verse-bg);
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border-left: 3px solid var(--accent-secondary);
+        }
+
+        .history-item:hover, .favorite-item:hover {
+            background: var(--verse-hover);
+        }
+
+        .item-reference {
+            font-weight: 500;
+            color: var(--accent-primary);
+            font-size: 0.9rem;
+        }
+
+        .item-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .item-date {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            opacity: 0.7;
+            margin-top: 0.25rem;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Stats */
+        .stats {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        /* Highlight para busca */
+        .highlight {
+            background-color: #ffeb3b;
+            padding: 1px 3px;
+            border-radius: 2px;
+            color: #333;
+        }
+
+        /* Error */
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Welcome screen */
+        .welcome {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .welcome h2 {
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .welcome p {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .welcome-quote {
+            font-style: italic;
+            background: var(--verse-bg);
+            padding: 1rem;
+            border-radius: 4px;
+            border-left: 3px solid var(--accent-primary);
+            margin: 1.5rem 0;
+        }
+
+        /* Modal de Configurações */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 0.2rem;
+        }
+
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+
+        .settings-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            flex: 1;
+        }
+
+        .setting-name {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .setting-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .setting-control {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle.active {
+            background: var(--accent-primary);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle.active .toggle-slider {
+            transform: translateX(26px);
+        }
+
+        /* Range Slider */
+        .range-slider {
+            width: 120px;
+            margin: 0 0.5rem;
+        }
+
+        .range-value {
+            font-size: 0.85rem;
+            color: var(--accent-primary);
+            font-weight: 500;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        /* Select customizado */
+        .custom-select {
+            min-width: 120px;
+            padding: 0.4rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        /* Reset button */
+        .reset-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .reset-btn:hover {
+            background: #c82333;
+        }
+
+        /* Modal Sobre */
+        .about-content {
+            text-align: left;
+            line-height: 1.6;
+        }
+
+        .about-content h3 {
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .about-content p {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .about-signature {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+
+        .developer-info {
+            background: var(--verse-bg);
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin: 1rem 0;
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        /* Responsividade da modal */
+        @media (max-width: 768px) {
+            .modal-content {
+                padding: 1.5rem;
+                width: 95%;
+            }
+            
+            .setting-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            
+            .setting-control {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .controls-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .title {
+                font-size: 1.2rem;
+            }
+            
+            .bible-content {
+                padding: 1rem;
+            }
+
+            .sidebar {
+                width: 100%;
+                right: -100%;
+            }
+
+            .toast {
+                left: 20px;
+                right: 20px;
+                max-width: none;
+            }
+
+            .header-content {
+                padding: 0 15px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+        }
+
+        /* Acessibilidade */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        button:focus,
+        select:focus,
+        input:focus {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        .verse:focus {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 2px;
+        }
+
+        /* Loading skeleton melhorado */
+        .loading-skeleton {
+            padding: 2rem;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        .skeleton-title {
+            height: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .skeleton-chapter {
+            height: 1.5rem;
+            width: 60%;
+            margin: 0 auto 2rem;
+        }
+
+        .skeleton-verse {
+            height: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .skeleton-verse:nth-child(even) {
+            width: 85%;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        [data-theme="dark"] .skeleton {
+            background: linear-gradient(90deg, #3a3a3a 25%, #4a4a4a 50%, #3a3a3a 75%);
+            background-size: 200% 100%;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">
+    <img src="logo.png" alt="Logo Bíblia Sagrada" onerror="this.style.display='none'; this.parentElement.innerHTML='B'; this.parentElement.style.background='var(--accent-primary)'; this.parentElement.style.color='white'; this.parentElement.style.fontWeight='bold'; this.parentElement.style.fontSize='0.9rem';">
+</div>
+                <h1 class="title">Bíblia Sagrada Digital</h1>
+            </div>
+            <div class="header-controls">
+                <button class="control-btn" onclick="bibleApp.toggleSidebar('history')" title="Histórico">
+                    Histórico
+                </button>
+                <button class="control-btn" onclick="bibleApp.toggleSidebar('favorites')" title="Favoritos">
+                    Favoritos
+                </button>
+                <button class="control-btn" onclick="bibleApp.toggleTheme()" title="Alternar tema">
+                    <span id="themeIcon">🌙</span>
+                </button>
+                <button class="control-btn" onclick="bibleApp.openAbout()" title="Sobre o aplicativo">
+                    ℹ️
+                </button>
+                <button class="control-btn" onclick="bibleApp.openSettings()" title="Configurações">
+                    ⚙️
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="controls">
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="bookSelect">Livro:</label>
+                    <select id="bookSelect">
+                        <option value="">Selecione um livro...</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="chapterSelect">Capítulo:</label>
+                    <select id="chapterSelect" disabled>
+                        <option value="">Selecione...</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="searchInput">Buscar versículo:</label>
+                    <input type="text" id="searchInput" placeholder="Digite palavras-chave...">
+                </div>
+                
+                <button onclick="bibleApp.searchVerses()">Buscar</button>
+            </div>
+        </div>
+
+        <div class="bible-content" id="bibleContent">
+            <div class="loading">Carregando Bíblia Sagrada...</div>
+        </div>
+
+        <div class="navigation" id="navigation" style="display: none;">
+            <button class="nav-btn" id="prevChapter" onclick="bibleApp.navigateChapter(-1)">← Anterior</button>
+            <span class="current-location" id="currentLocation"></span>
+            <button class="nav-btn" id="nextChapter" onclick="bibleApp.navigateChapter(1)">Próximo →</button>
+        </div>
+
+        <div class="stats" id="stats"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Modal de Configurações -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">⚙️ Configurações</h3>
+                <button class="modal-close" onclick="bibleApp.closeSettings()">×</button>
+            </div>
+            
+            <div class="settings-section">
+                <div class="section-title">📖 Leitura</div>
+                
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <div class="setting-name">Tamanho da fonte</div>
+                        <div class="setting-desc">Ajuste o tamanho do texto dos versículos</div>
+                    </div>
+                    <div class="setting-control">
+                        <span class="range-value" id="fontSizeValue">16px</span>
+                        <input type="range" class="range-slider" id="fontSizeRange" 
+                               min="12" max="24" value="16" onchange="bibleApp.updateFontSize(this.value)">
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <div class="setting-name">Espaçamento entre linhas</div>
+                        <div class="setting-desc">Controle o espaçamento do texto</div>
+                    </div>
+                    <div class="setting-control">
+                        <span class="range-value" id="lineHeightValue">1.7</span>
+                        <input type="range" class="range-slider" id="lineHeightRange" 
+                               min="1.3" max="2.5" step="0.1" value="1.7" onchange="bibleApp.updateLineHeight(this.value)">
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <div class="setting-name">Auto-scroll suave</div>
+                        <div class="setting-desc">Rolagem automática ao navegar</div>
+                    </div>
+                    <div class="setting-control">
+                        <div class="toggle active" id="smoothScrollToggle" onclick="bibleApp.toggleSmoothScroll()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <div class="section-title">🎨 Aparência</div>
+                
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <div class="setting-name">Modo noturno automático</div>
+                        <div class="setting-desc">Ativa tema escuro das 20h às 6h</div>
+                    </div>
+                    <div class="setting-control">
+                        <div class="toggle" id="autoThemeToggle" onclick="bibleApp.toggleAutoTheme()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <div class="setting-name">Destacar versículos</div>
+                        <div class="setting-desc">Efeito hover nos versículos</div>
+                    </div>
+                    <div class="setting-control">
+                        <div class="toggle active" id="verseHoverToggle" onclick="bibleApp.toggleVerseHover()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <div class="section-title">🔧 Funcionalidades</div>
+                
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <div class="setting-name">Salvar posição de leitura</div>
+                        <div class="setting-desc">Lembra onde você parou</div>
+                    </div>
+                    <div class="setting-control">
+                        <div class="toggle active" id="savePositionToggle" onclick="bibleApp.toggleSavePosition()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <div class="setting-name">Notificações</div>
+                        <div class="setting-desc">Mensagens de confirmação</div>
+                    </div>
+                    <div class="setting-control">
+                        <div class="toggle active" id="notificationsToggle" onclick="bibleApp.toggleNotifications()">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <div class="setting-name">Limite histórico</div>
+                        <div class="setting-desc">Máximo de itens salvos</div>
+                    </div>
+                    <div class="setting-control">
+                        <select class="custom-select" id="historyLimitSelect" onchange="bibleApp.updateHistoryLimit(this.value)">
+                            <option value="20">20 itens</option>
+                            <option value="50" selected>50 itens</option>
+                            <option value="100">100 itens</option>
+                            <option value="200">200 itens</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <div class="section-title">🗑️ Dados</div>
+                
+                <button class="reset-btn" onclick="bibleApp.clearAllData()">
+                    🗑️ Limpar todos os dados (histórico, favoritos, configurações)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Sobre -->
+    <div class="modal" id="aboutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">ℹ️ Sobre o Aplicativo</h3>
+                <button class="modal-close" onclick="bibleApp.closeAbout()">×</button>
+            </div>
+            
+            <div class="about-content">
+                <div class="developer-info">
+                    <h3>📱 Bíblia Sagrada Digital</h3>
+                    <p>Eu, <strong>Davi Lucas</strong>, criei este aplicativo 📱 com o objetivo de levar a Palavra de Deus ✝️ de forma prática e acessível a todos. Hoje em dia, praticamente todos têm um celular sempre por perto, então quis usar essa ferramenta para que qualquer pessoa possa se conectar com a fé 🙏, refletir sobre os ensinamentos 📖 e sentir a presença de Deus no dia a dia ✨.</p>
+                    
+                    <p>Sou um desenvolvedor iniciante 💻, estou aprendendo muito ainda, já cometi muitos erros 😅 e continuo aprendendo a cada dia, mas cada linha de código foi feita com dedicação e carinho 💖, pensando em oferecer uma experiência bonita 🌟, inspiradora e que realmente faça a diferença na vida das pessoas.</p>
+                </div>
+
+                <h3>🎯 Recursos</h3>
+                <p>• Leitura completa da Bíblia Sagrada<br>
+                • Busca avançada por palavras-chave<br>
+                • Sistema de favoritos para versículos<br>
+                • Histórico de leitura automático<br>
+                • Modo claro e escuro<br>
+                • Compartilhamento de versículos<br>
+                • Interface otimizada para dispositivos móveis</p>
+
+                <h3>🙏 Propósito</h3>
+                <p>Este aplicativo foi desenvolvido com amor e dedicação para servir como uma ferramenta de edificação espiritual. Que a Palavra de Deus possa tocar corações e transformar vidas através desta plataforma digital.</p>
+
+                <div class="about-signature">
+                    <p><em>"Toda a Escritura é divinamente inspirada, e proveitosa para ensinar, para redarguir, para corrigir, para instruir em justiça"</em></p>
+                    <p><strong>- 2 Timóteo 3:16</strong></p>
+                    <br>
+                    <p>Desenvolvido por <strong>Davi Lucas</strong><br>
+                    Com ❤️ para a comunidade cristã!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="bibleApp.closeSidebar()"></div>
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3 id="sidebarTitle">Histórico</h3>
+            <button class="sidebar-close" onclick="bibleApp.closeSidebar()">×</button>
+        </div>
+        <div class="sidebar-content" id="sidebarContent"></div>
+    </div>
+
+    <script>
+        class BibleApp {
+            constructor() {
+                this.bibleData = null;
+                this.currentBook = null;
+                this.currentChapter = null;
+                this.searchResults = [];
+                this.searchIndex = new Map();
+                this.readingHistory = this.loadHistory();
+                this.favorites = this.loadFavorites();
+                this.isIndexBuilt = false;
+                this.settings = this.loadSettings();
+                
+                this.bindEvents();
+                this.initializeBible();
+                this.applySettings();
+            }
+
+            bindEvents() {
+                // Navegação por teclado
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey || e.metaKey) {
+                        switch(e.key) {
+                            case 'f':
+                                e.preventDefault();
+                                document.getElementById('searchInput').focus();
+                                break;
+                            case 'ArrowLeft':
+                                if (this.currentChapter !== null) {
+                                    this.navigateChapter(-1);
+                                }
+                                break;
+                            case 'ArrowRight':
+                                if (this.currentChapter !== null) {
+                                    this.navigateChapter(1);
+                                }
+                                break;
+                        }
+                    }
+                    
+                    if (e.key === 'Escape') {
+                        this.closeSidebar();
+                        this.closeSettings();
+                        this.closeAbout();
+                    }
+                });
+
+                // Buscar ao pressionar Enter
+                document.getElementById('searchInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.searchVerses();
+                    }
+                });
+
+                // Service Worker para cache offline
+                if ('serviceWorker' in navigator) {
+                    navigator.serviceWorker.register('/service-worker.js')
+                        .then(registration => console.log('SW registered:', registration))
+                        .catch(error => console.log('SW registration failed:', error));
+                }
+            }
+
+            async initializeBible() {
+                try {
+                    this.showLoadingSkeleton();
+                    
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    
+                    const parser = new DOMParser();
+                    const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+                    
+                    if (xmlDoc.getElementsByTagName("parsererror").length > 0) {
+                        throw new Error("Erro ao analisar XML");
+                    }
+                    
+                    this.bibleData = xmlDoc;
+                    
+                    await this.buildSearchIndex();
+                    this.populateBookSelect();
+                    this.updateStats();
+                    this.initializeTheme();
+                    
+                    this.showWelcomeScreen();
+                    
+                } catch (error) {
+                    this.handleError(error, 'inicialização');
+                }
+            }
+
+            showLoadingSkeleton() {
+                document.getElementById('bibleContent').innerHTML = `
+                    <div class="loading-skeleton">
+                        <div class="skeleton skeleton-title"></div>
+                        <div class="skeleton skeleton-chapter"></div>
+                        ${Array(8).fill(0).map(() => `
+                            <div class="skeleton skeleton-verse"></div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            showWelcomeScreen() {
+                document.getElementById('bibleContent').innerHTML = `
+                    <div class="welcome">
+                        <h2>Bem-vindo à Bíblia Sagrada Digital!</h2>
+                        <p>Selecione um livro e capítulo para começar a leitura</p>
+                        
+                        <div class="welcome-quote">
+                            "Toda a Escritura é divinamente inspirada, e proveitosa para ensinar, 
+                            para redarguir, para corrigir, para instruir em justiça"<br>
+                            <strong>- 2 Timóteo 3:16</strong>
+                        </div>
+                        
+                        ${this.readingHistory.length > 0 ? `
+                            <div style="margin-top: 2rem;">
+                                <h3 style="color: var(--accent-primary); margin-bottom: 1rem;">Última leitura</h3>
+                                <div class="history-item" onclick="bibleApp.goToVerse(${this.readingHistory[0].bookIndex}, ${this.readingHistory[0].chapter})" 
+                                     style="max-width: 400px; margin: 0 auto; cursor: pointer;">
+                                    <div class="item-reference">${this.readingHistory[0].book} ${this.readingHistory[0].chapter}</div>
+                                    <div class="item-date">${this.readingHistory[0].date}</div>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            async buildSearchIndex() {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const books = this.bibleData.querySelectorAll('book');
+                        
+                        books.forEach((book, bookIndex) => {
+                            const bookName = book.getAttribute('name');
+                            const chapters = book.querySelectorAll('c');
+                            
+                            chapters.forEach(chapter => {
+                                const chapterNum = chapter.getAttribute('n');
+                                const verses = chapter.querySelectorAll('v');
+                                
+                                verses.forEach(verse => {
+                                    const verseNum = verse.getAttribute('n');
+                                    const text = verse.textContent.toLowerCase();
+                                    const words = text.split(/\s+/);
+                                    
+                                    words.forEach(word => {
+                                        word = word.replace(/[^\w]/g, '');
+                                        if (word.length > 2) {
+                                            if (!this.searchIndex.has(word)) {
+                                                this.searchIndex.set(word, []);
+                                            }
+                                            this.searchIndex.get(word).push({
+                                                book: bookName,
+                                                bookIndex,
+                                                chapter: chapterNum,
+                                                verse: verseNum,
+                                                text: verse.textContent
+                                            });
+                                        }
+                                    });
+                                });
+                            });
+                        });
+                        
+                        this.isIndexBuilt = true;
+                        resolve();
+                    }, 100);
+                });
+            }
+
+            initializeTheme() {
+                const savedTheme = localStorage.getItem('bible-theme') || 'light';
+                document.documentElement.setAttribute('data-theme', savedTheme);
+                this.updateThemeIcon(savedTheme);
+            }
+
+            toggleTheme() {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('bible-theme', newTheme);
+                this.updateThemeIcon(newTheme);
+                
+                this.showToast(`Tema ${newTheme === 'dark' ? 'escuro' : 'claro'} ativado`);
+            }
+
+            updateThemeIcon(theme) {
+                const icon = document.getElementById('themeIcon');
+                icon.textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+
+            populateBookSelect() {
+                const bookSelect = document.getElementById('bookSelect');
+                const books = this.bibleData.querySelectorAll('book');
+                
+                bookSelect.innerHTML = '<option value="">Selecione um livro...</option>';
+                
+                books.forEach((book, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = book.getAttribute('name');
+                    bookSelect.appendChild(option);
+                });
+
+                bookSelect.addEventListener('change', (e) => {
+                    const bookIndex = e.target.value;
+                    if (bookIndex !== '') {
+                        this.currentBook = parseInt(bookIndex);
+                        this.populateChapterSelect();
+                    } else {
+                        this.currentBook = null;
+                        document.getElementById('chapterSelect').disabled = true;
+                        document.getElementById('chapterSelect').innerHTML = '<option value="">Selecione...</option>';
+                    }
+                });
+            }
+
+            populateChapterSelect() {
+                const chapterSelect = document.getElementById('chapterSelect');
+                const books = this.bibleData.querySelectorAll('book');
+                const book = books[this.currentBook];
+                const chapters = book.querySelectorAll('c');
+                
+                chapterSelect.innerHTML = '<option value="">Selecione...</option>';
+                chapterSelect.disabled = false;
+                
+                chapters.forEach((chapter) => {
+                    const chapterNum = chapter.getAttribute('n');
+                    const option = document.createElement('option');
+                    option.value = chapterNum;
+                    option.textContent = chapterNum;
+                    chapterSelect.appendChild(option);
+                });
+
+                chapterSelect.addEventListener('change', (e) => {
+                    const chapterNum = e.target.value;
+                    if (chapterNum !== '') {
+                        this.currentChapter = parseInt(chapterNum);
+                        this.displayChapter();
+                    }
+                });
+            }
+
+            async displayChapter() {
+                try {
+                    this.showLoadingSkeleton();
+                    
+                    await new Promise(resolve => setTimeout(resolve, 300));
+                    
+                    const books = this.bibleData.querySelectorAll('book');
+                    const book = books[this.currentBook];
+                    const bookName = book.getAttribute('name');
+                    const chapters = book.querySelectorAll('c');
+                    const chapter = Array.from(chapters).find(c => c.getAttribute('n') == this.currentChapter);
+                    
+                    if (!chapter) {
+                        throw new Error('Capítulo não encontrado');
+                    }
+                    
+                    const verses = chapter.querySelectorAll('v');
+                    
+                    let html = `
+                        <div class="book-title">${bookName}</div>
+                        <div class="chapter-title">Capítulo ${this.currentChapter}</div>
+                    `;
+                    
+                    verses.forEach(verse => {
+                        const verseNum = verse.getAttribute('n');
+                        const verseText = verse.textContent;
+                        const verseKey = `${bookName}-${this.currentChapter}-${verseNum}`;
+                        const isFavorite = this.favorites.has(verseKey);
+                        
+                        html += `
+                            <div class="verse" 
+                                 data-book="${bookName}" 
+                                 data-chapter="${this.currentChapter}" 
+                                 data-verse="${verseNum}" 
+                                 data-text="${verseText}"
+                                 tabindex="0">
+                                <div class="verse-actions">
+                                    <button class="action-btn favorite ${isFavorite ? 'active' : ''}" 
+                                            onclick="event.stopPropagation(); bibleApp.toggleFavorite('${bookName}', ${this.currentChapter}, ${verseNum}, \`${verseText.replace(/`/g, '\\`')}\`)">
+                                        ${isFavorite ? '★' : '☆'}
+                                    </button>
+                                    <button class="action-btn" 
+                                            onclick="event.stopPropagation(); bibleApp.shareVerse(this.parentElement.parentElement)">
+                                        📤
+                                    </button>
+                                </div>
+                                <span class="verse-number">${verseNum}.</span>
+                                <span class="verse-text">${verseText}</span>
+                            </div>
+                        `;
+                    });
+                    
+                    document.getElementById('bibleContent').innerHTML = html;
+                    
+                    this.saveToHistory(bookName, this.currentBook, this.currentChapter);
+                    this.updateNavigation();
+                    
+                    if (this.settings.smoothScroll) {
+                        document.getElementById('bibleContent').scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        document.getElementById('bibleContent').scrollIntoView({ behavior: 'auto' });
+                    }
+                    
+                } catch (error) {
+                    this.handleError(error, 'exibição do capítulo');
+                }
+            }
+
+            shareVerse(verseElement) {
+                const book = verseElement.getAttribute('data-book');
+                const chapter = verseElement.getAttribute('data-chapter');
+                const verse = verseElement.getAttribute('data-verse');
+                const text = verseElement.getAttribute('data-text');
+                
+                const shareText = `"${text}" - ${book} ${chapter}:${verse}`;
+                
+                if (navigator.share) {
+                    navigator.share({
+                        title: `${book} ${chapter}:${verse}`,
+                        text: shareText
+                    }).catch(() => {
+                        this.copyToClipboard(shareText);
+                    });
+                } else {
+                    this.copyToClipboard(shareText);
+                }
+            }
+
+            copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    this.showToast('Versículo copiado!', 'success');
+                }).catch(() => {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = text;
+                    textArea.style.position = 'fixed';
+                    textArea.style.opacity = '0';
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    this.showToast('Versículo copiado!', 'success');
+                });
+            }
+
+            toggleFavorite(book, chapter, verse, text) {
+                const key = `${book}-${chapter}-${verse}`;
+                const favorite = {
+                    book,
+                    chapter,
+                    verse,
+                    text,
+                    timestamp: Date.now(),
+                    date: new Date().toLocaleDateString('pt-BR')
+                };
+                
+                if (this.favorites.has(key)) {
+                    this.favorites.delete(key);
+                    this.showToast('Removido dos favoritos', 'success');
+                } else {
+                    this.favorites.set(key, favorite);
+                    this.showToast('Adicionado aos favoritos', 'success');
+                }
+                
+                this.saveFavorites();
+                this.updateFavoriteButton(key);
+                
+                if (document.getElementById('sidebar').classList.contains('open')) {
+                    const sidebarTitle = document.getElementById('sidebarTitle').textContent;
+                    if (sidebarTitle === 'Favoritos') {
+                        this.showFavorites();
+                    }
+                }
+            }
+
+            updateFavoriteButton(key) {
+                const isFavorite = this.favorites.has(key);
+                const buttons = document.querySelectorAll('.action-btn.favorite');
+                buttons.forEach(button => {
+                    const parent = button.closest('.verse');
+                    if (parent) {
+                        const verseKey = `${parent.dataset.book}-${parent.dataset.chapter}-${parent.dataset.verse}`;
+                        if (verseKey === key) {
+                            button.classList.toggle('active', isFavorite);
+                            button.textContent = isFavorite ? '★' : '☆';
+                        }
+                    }
+                });
+            }
+
+            saveToHistory(book, bookIndex, chapter) {
+                if (!this.settings.savePosition) return;
+                
+                const entry = {
+                    book,
+                    bookIndex,
+                    chapter,
+                    timestamp: Date.now(),
+                    date: new Date().toLocaleDateString('pt-BR')
+                };
+                
+                this.readingHistory = this.readingHistory.filter(
+                    h => !(h.book === book && h.chapter === chapter)
+                );
+                
+                this.readingHistory.unshift(entry);
+                this.readingHistory = this.readingHistory.slice(0, this.settings.historyLimit);
+                
+                localStorage.setItem('bible-history', JSON.stringify(this.readingHistory));
+            }
+
+            loadHistory() {
+                try {
+                    return JSON.parse(localStorage.getItem('bible-history') || '[]');
+                } catch (e) {
+                    return [];
+                }
+            }
+
+            loadFavorites() {
+                try {
+                    const data = JSON.parse(localStorage.getItem('bible-favorites') || '{}');
+                    return new Map(Object.entries(data));
+                } catch (e) {
+                    return new Map();
+                }
+            }
+
+            saveFavorites() {
+                const data = Object.fromEntries(this.favorites);
+                localStorage.setItem('bible-favorites', JSON.stringify(data));
+            }
+
+            searchVerses() {
+                const searchTerm = document.getElementById('searchInput').value.trim();
+                
+                if (searchTerm === '') {
+                    this.showToast('Digite uma palavra-chave para buscar!', 'error');
+                    return;
+                }
+                
+                this.showLoadingSkeleton();
+                
+                setTimeout(() => {
+                    try {
+                        const results = this.isIndexBuilt ? 
+                            this.searchVersesOptimized(searchTerm) : 
+                            this.searchVersesBasic(searchTerm);
+                        
+                        this.displaySearchResults(results, searchTerm);
+                        
+                    } catch (error) {
+                        this.handleError(error, 'busca');
+                    }
+                }, 200);
+            }
+
+            searchVersesOptimized(searchTerm) {
+                const words = searchTerm.toLowerCase().split(/\s+/)
+                    .map(w => w.replace(/[^\w]/g, ''))
+                    .filter(w => w.length > 1);
+                
+                if (words.length === 0) return [];
+                
+                if (words.length === 1) {
+                    const word = words[0];
+                    const exactResults = this.searchIndex.get(word) || [];
+                    const partialResults = [];
+                    
+                    if (exactResults.length === 0) {
+                        for (let [indexWord, results] of this.searchIndex.entries()) {
+                            if (indexWord.includes(word) || word.includes(indexWord)) {
+                                partialResults.push(...results);
+                            }
+                        }
+                    }
+                    
+                    return exactResults.length > 0 ? exactResults : partialResults.slice(0, 50);
+                }
+                
+                let results = new Set();
+                let firstWord = true;
+                
+                words.forEach(word => {
+                    const wordResults = this.searchIndex.get(word) || [];
+                    
+                    if (firstWord) {
+                        wordResults.forEach(result => results.add(JSON.stringify(result)));
+                        firstWord = false;
+                    } else {
+                        const newResults = new Set();
+                        wordResults.forEach(result => {
+                            const key = JSON.stringify(result);
+                            if (results.has(key)) {
+                                newResults.add(key);
+                            }
+                        });
+                        results = newResults;
+                    }
+                });
+                
+                return Array.from(results).map(r => JSON.parse(r)).slice(0, 100);
+            }
+
+            searchVersesBasic(searchTerm) {
+                const books = this.bibleData.querySelectorAll('book');
+                const results = [];
+                const lowerSearchTerm = searchTerm.toLowerCase();
+                
+                books.forEach((book, bookIndex) => {
+                    const bookName = book.getAttribute('name');
+                    const chapters = book.querySelectorAll('c');
+                    
+                    chapters.forEach(chapter => {
+                        const chapterNum = chapter.getAttribute('n');
+                        const verses = chapter.querySelectorAll('v');
+                        
+                        verses.forEach(verse => {
+                            const verseNum = verse.getAttribute('n');
+                            const verseText = verse.textContent.toLowerCase();
+                            
+                            if (verseText.includes(lowerSearchTerm)) {
+                                results.push({
+                                    book: bookName,
+                                    bookIndex: bookIndex,
+                                    chapter: chapterNum,
+                                    verse: verseNum,
+                                    text: verse.textContent
+                                });
+                            }
+                        });
+                    });
+                });
+                
+                return results;
+            }
+
+            displaySearchResults(results, searchTerm) {
+                let html = `
+                    <div class="search-results">
+                        <h3>🔍 Resultados da busca: "${searchTerm}"</h3>
+                        <p>Encontrados ${results.length} versículo(s)</p>
+                    </div>
+                `;
+                
+                if (results.length === 0) {
+                    html += `
+                        <div class="welcome">
+                            <p>Nenhum versículo encontrado com o termo "${searchTerm}".</p>
+                            <p>Tente outras palavras-chave.</p>
+                        </div>
+                    `;
+                } else {
+                    results.forEach(result => {
+                        const verseKey = `${result.book}-${result.chapter}-${result.verse}`;
+                        const isFavorite = this.favorites.has(verseKey);
+                        
+                        const highlightedText = this.highlightSearchTerm(result.text, searchTerm);
+                        
+                        html += `
+                            <div class="verse" 
+                                 onclick="bibleApp.goToVerse(${result.bookIndex}, ${result.chapter})" 
+                                 data-book="${result.book}" 
+                                 data-chapter="${result.chapter}" 
+                                 data-verse="${result.verse}" 
+                                 data-text="${result.text}"
+                                 tabindex="0">
+                                <div class="verse-actions">
+                                    <button class="action-btn favorite ${isFavorite ? 'active' : ''}" 
+                                            onclick="event.stopPropagation(); bibleApp.toggleFavorite('${result.book}', ${result.chapter}, ${result.verse}, \`${result.text.replace(/`/g, '\\`')}\`)">
+                                        ${isFavorite ? '★' : '☆'}
+                                    </button>
+                                    <button class="action-btn" 
+                                            onclick="event.stopPropagation(); bibleApp.shareVerse(this.parentElement.parentElement)">
+                                        📤
+                                    </button>
+                                </div>
+                                <div style="font-weight: 500; color: var(--accent-primary); margin-bottom: 0.5rem;">
+                                    ${result.book} ${result.chapter}:${result.verse}
+                                </div>
+                                <div class="verse-text">${highlightedText}</div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                document.getElementById('bibleContent').innerHTML = html;
+                document.getElementById('navigation').style.display = 'none';
+            }
+
+            highlightSearchTerm(text, searchTerm) {
+    if (!searchTerm || searchTerm.trim() === '') return text;
+    
+    // Limpar e preparar o termo de busca
+    const cleanSearchTerm = searchTerm.toLowerCase().trim();
+    const searchWords = cleanSearchTerm.split(/\s+/).filter(word => word.length >= 2);
+    
+    if (searchWords.length === 0) return text;
+    
+    let result = text;
+    
+    // Para cada palavra de busca
+    searchWords.forEach(searchWord => {
+        // Escapar caracteres especiais para uso na regex
+        const escapedWord = searchWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        
+        // Dividir o texto em palavras mantendo espaços e pontuação
+        const words = result.split(/(\s+|[.,;:!?"()[\]{}])/);
+        
+        // Processar cada palavra individualmente
+        result = words.map(word => {
+            // Se não é uma palavra (é espaço ou pontuação), retorna como está
+            if (!word.trim() || /^\s+$/.test(word) || /^[.,;:!?"()[\]{}]+$/.test(word)) {
+                return word;
+            }
+            
+            // Remover pontuação da palavra para comparação
+            const cleanWord = word.replace(/[.,;:!?"()[\]{}]/g, '').toLowerCase();
+            
+            // Verificar se a palavra limpa contém o termo de busca
+            if (cleanWord.includes(searchWord)) {
+                // Se já está destacada, não destacar novamente
+                if (word.includes('<span class="highlight">')) {
+                    return word;
+                }
+                // Destacar a palavra inteira
+                return `<span class="highlight">${word}</span>`;
+            }
+            
+            return word;
+        }).join('');
+    });
+    
+    return result;
+}
+
+            goToVerse(bookIndex, chapterNum) {
+                this.currentBook = bookIndex;
+                this.currentChapter = parseInt(chapterNum);
+                
+                document.getElementById('bookSelect').value = bookIndex;
+                this.populateChapterSelect();
+                document.getElementById('chapterSelect').value = chapterNum;
+                this.displayChapter();
+            }
+
+            updateNavigation() {
+                const navigation = document.getElementById('navigation');
+                const currentLocation = document.getElementById('currentLocation');
+                const prevButton = document.getElementById('prevChapter');
+                const nextButton = document.getElementById('nextChapter');
+                
+                if (this.currentBook !== null && this.currentChapter !== null) {
+                    navigation.style.display = 'flex';
+                    
+                    const books = this.bibleData.querySelectorAll('book');
+                    const book = books[this.currentBook];
+                    const bookName = book.getAttribute('name');
+                    
+                    currentLocation.textContent = `${bookName} ${this.currentChapter}`;
+                    
+                    const canGoPrev = this.currentChapter > 1 || this.currentBook > 0;
+                    prevButton.disabled = !canGoPrev;
+                    
+                    const chapters = book.querySelectorAll('c');
+                    const canGoNext = this.currentChapter < chapters.length || this.currentBook < books.length - 1;
+                    nextButton.disabled = !canGoNext;
+                } else {
+                    navigation.style.display = 'none';
+                }
+            }
+
+            navigateChapter(direction) {
+                const books = this.bibleData.querySelectorAll('book');
+                const book = books[this.currentBook];
+                const chapters = book.querySelectorAll('c');
+                
+                if (direction === 1) {
+                    if (this.currentChapter < chapters.length) {
+                        this.currentChapter++;
+                    } else if (this.currentBook < books.length - 1) {
+                        this.currentBook++;
+                        this.currentChapter = 1;
+                        document.getElementById('bookSelect').value = this.currentBook;
+                        this.populateChapterSelect();
+                    }
+                } else {
+                    if (this.currentChapter > 1) {
+                        this.currentChapter--;
+                    } else if (this.currentBook > 0) {
+                        this.currentBook--;
+                        const prevBook = books[this.currentBook];
+                        const prevChapters = prevBook.querySelectorAll('c');
+                        this.currentChapter = prevChapters.length;
+                        document.getElementById('bookSelect').value = this.currentBook;
+                        this.populateChapterSelect();
+                    }
+                }
+                
+                document.getElementById('chapterSelect').value = this.currentChapter;
+                this.displayChapter();
+            }
+
+            updateStats() {
+                const books = this.bibleData.querySelectorAll('book');
+                let totalChapters = 0;
+                let totalVerses = 0;
+                
+                books.forEach(book => {
+                    const chapters = book.querySelectorAll('c');
+                    totalChapters += chapters.length;
+                    
+                    chapters.forEach(chapter => {
+                        const verses = chapter.querySelectorAll('v');
+                        totalVerses += verses.length;
+                    });
+                });
+                
+                document.getElementById('stats').innerHTML = `
+                    ${books.length} livros • ${totalChapters} capítulos • ${totalVerses} versículos
+                `;
+            }
+
+            toggleSidebar(type) {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+                const title = document.getElementById('sidebarTitle');
+                
+                if (sidebar.classList.contains('open')) {
+                    this.closeSidebar();
+                    return;
+                }
+                
+                if (type === 'history') {
+                    title.textContent = 'Histórico';
+                    this.showHistory();
+                } else if (type === 'favorites') {
+                    title.textContent = 'Favoritos';
+                    this.showFavorites();
+                }
+                
+                sidebar.classList.add('open');
+                overlay.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            closeSidebar() {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+                
+                sidebar.classList.remove('open');
+                overlay.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            showHistory() {
+                const content = document.getElementById('sidebarContent');
+                
+                if (this.readingHistory.length === 0) {
+                    content.innerHTML = `
+                        <div class="welcome">
+                            <p>Nenhuma leitura no histórico ainda.</p>
+                            <p>Comece a ler para ver seu histórico aqui!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                this.readingHistory.forEach(item => {
+                    html += `
+                        <div class="history-item" onclick="bibleApp.goToVerse(${item.bookIndex}, ${item.chapter}); bibleApp.closeSidebar();">
+                            <div class="item-reference">${item.book} ${item.chapter}</div>
+                            <div class="item-date">${item.date}</div>
+                        </div>
+                    `;
+                });
+                
+                content.innerHTML = html;
+            }
+
+            showFavorites() {
+                const content = document.getElementById('sidebarContent');
+                
+                if (this.favorites.size === 0) {
+                    content.innerHTML = `
+                        <div class="welcome">
+                            <p>Nenhum versículo favorito ainda.</p>
+                            <p>Clique na estrela dos versículos para adicionar aos favoritos!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                const sortedFavorites = Array.from(this.favorites.values())
+                    .sort((a, b) => b.timestamp - a.timestamp);
+                
+                sortedFavorites.forEach(item => {
+                    const books = this.bibleData.querySelectorAll('book');
+                    let bookIndex = 0;
+                    books.forEach((book, index) => {
+                        if (book.getAttribute('name') === item.book) {
+                            bookIndex = index;
+                        }
+                    });
+                    
+                    html += `
+                        <div class="favorite-item" onclick="bibleApp.goToVerse(${bookIndex}, ${item.chapter}); bibleApp.closeSidebar();">
+                            <div class="item-reference">${item.book} ${item.chapter}:${item.verse}</div>
+                            <div class="item-text">${item.text}</div>
+                            <div class="item-date">${item.date}</div>
+                        </div>
+                    `;
+                });
+                
+                content.innerHTML = html;
+            }
+
+            showToast(message, type = 'info') {
+                if (!this.settings.notifications) return;
+                
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.className = `toast ${type} show`;
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            handleError(error, context = '') {
+                console.error(`Erro ${context}:`, error);
+                
+                const errorMessages = {
+                    'inicialização': 'Erro ao carregar a Bíblia. Verifique a conexão.',
+                    'exibição do capítulo': 'Erro ao exibir o capítulo. Tente novamente.',
+                    'busca': 'Erro durante a busca. Tente com outros termos.'
+                };
+                
+                const message = errorMessages[context] || 'Ocorreu um erro inesperado';
+                
+                document.getElementById('bibleContent').innerHTML = `
+                    <div class="error">
+                        <h3>⚠ ${message}</h3>
+                        <p><strong>Erro:</strong> ${error.message}</p>
+                        <button onclick="location.reload()" style="margin-top: 1rem;">
+                            Recarregar Página
+                        </button>
+                    </div>
+                `;
+                
+                this.showToast(message, 'error');
+            }
+
+            // ===== CONFIGURAÇÕES =====
+            loadSettings() {
+                try {
+                    const defaultSettings = {
+                        fontSize: 16,
+                        lineHeight: 1.7,
+                        smoothScroll: true,
+                        autoTheme: false,
+                        verseHover: true,
+                        savePosition: true,
+                        notifications: true,
+                        historyLimit: 50
+                    };
+                    const saved = JSON.parse(localStorage.getItem('bible-settings') || '{}');
+                    return { ...defaultSettings, ...saved };
+                } catch (e) {
+                    return {
+                        fontSize: 16,
+                        lineHeight: 1.7,
+                        smoothScroll: true,
+                        autoTheme: false,
+                        verseHover: true,
+                        savePosition: true,
+                        notifications: true,
+                        historyLimit: 50
+                    };
+                }
+            }
+
+            saveSettings() {
+                localStorage.setItem('bible-settings', JSON.stringify(this.settings));
+            }
+
+            applySettings() {
+                // Aplicar configurações de CSS
+                document.documentElement.style.setProperty('--verse-font-size', this.settings.fontSize + 'px');
+                document.documentElement.style.setProperty('--verse-line-height', this.settings.lineHeight);
+                
+                // Aplicar hover nos versículos
+                if (!this.settings.verseHover) {
+                    const style = document.createElement('style');
+                    style.textContent = '.verse:hover { background: var(--verse-bg) !important; transform: none !important; }';
+                    document.head.appendChild(style);
+                }
+
+                // Auto theme
+                if (this.settings.autoTheme) {
+                    this.checkAutoTheme();
+                    setInterval(() => this.checkAutoTheme(), 60000); // Check every minute
+                }
+            }
+
+            openSettings() {
+                const modal = document.getElementById('settingsModal');
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+                
+                // Atualizar valores na interface
+                document.getElementById('fontSizeRange').value = this.settings.fontSize;
+                document.getElementById('fontSizeValue').textContent = this.settings.fontSize + 'px';
+                document.getElementById('lineHeightRange').value = this.settings.lineHeight;
+                document.getElementById('lineHeightValue').textContent = this.settings.lineHeight;
+                document.getElementById('historyLimitSelect').value = this.settings.historyLimit;
+                
+                // Atualizar toggles
+                this.updateToggle('smoothScrollToggle', this.settings.smoothScroll);
+                this.updateToggle('autoThemeToggle', this.settings.autoTheme);
+                this.updateToggle('verseHoverToggle', this.settings.verseHover);
+                this.updateToggle('savePositionToggle', this.settings.savePosition);
+                this.updateToggle('notificationsToggle', this.settings.notifications);
+            }
+
+            closeSettings() {
+                const modal = document.getElementById('settingsModal');
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            updateToggle(toggleId, active) {
+                const toggle = document.getElementById(toggleId);
+                toggle.classList.toggle('active', active);
+            }
+
+            updateFontSize(value) {
+                this.settings.fontSize = parseInt(value);
+                document.getElementById('fontSizeValue').textContent = value + 'px';
+                document.documentElement.style.setProperty('--verse-font-size', value + 'px');
+                this.saveSettings();
+            }
+
+            updateLineHeight(value) {
+                this.settings.lineHeight = parseFloat(value);
+                document.getElementById('lineHeightValue').textContent = value;
+                document.documentElement.style.setProperty('--verse-line-height', value);
+                this.saveSettings();
+            }
+
+            toggleSmoothScroll() {
+                this.settings.smoothScroll = !this.settings.smoothScroll;
+                this.updateToggle('smoothScrollToggle', this.settings.smoothScroll);
+                this.saveSettings();
+            }
+
+            toggleAutoTheme() {
+                this.settings.autoTheme = !this.settings.autoTheme;
+                this.updateToggle('autoThemeToggle', this.settings.autoTheme);
+                this.saveSettings();
+                
+                if (this.settings.autoTheme) {
+                    this.checkAutoTheme();
+                    this.showToast('Tema automático ativado (20h-6h)', 'success');
+                } else {
+                    this.showToast('Tema automático desativado', 'success');
+                }
+            }
+
+            checkAutoTheme() {
+                if (!this.settings.autoTheme) return;
+                
+                const hour = new Date().getHours();
+                const shouldBeDark = hour >= 20 || hour <= 6;
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                
+                if (shouldBeDark && currentTheme !== 'dark') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    this.updateThemeIcon('dark');
+                } else if (!shouldBeDark && currentTheme !== 'light') {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    this.updateThemeIcon('light');
+                }
+            }
+
+            toggleVerseHover() {
+                this.settings.verseHover = !this.settings.verseHover;
+                this.updateToggle('verseHoverToggle', this.settings.verseHover);
+                this.saveSettings();
+                
+                // Recarregar página para aplicar mudança
+                if (this.settings.notifications) {
+                    this.showToast('Configuração aplicada! Recarregue a página.', 'info');
+                }
+            }
+
+            toggleSavePosition() {
+                this.settings.savePosition = !this.settings.savePosition;
+                this.updateToggle('savePositionToggle', this.settings.savePosition);
+                this.saveSettings();
+                
+                if (this.settings.notifications) {
+                    this.showToast(this.settings.savePosition ? 'Posição será salva' : 'Posição não será salva', 'success');
+                }
+            }
+
+            toggleNotifications() {
+                this.settings.notifications = !this.settings.notifications;
+                this.updateToggle('notificationsToggle', this.settings.notifications);
+                this.saveSettings();
+                
+                if (this.settings.notifications) {
+                    this.showToast('Notificações ativadas', 'success');
+                }
+            }
+
+            updateHistoryLimit(value) {
+                this.settings.historyLimit = parseInt(value);
+                this.saveSettings();
+                
+                // Limitar histórico atual se necessário
+                if (this.readingHistory.length > this.settings.historyLimit) {
+                    this.readingHistory = this.readingHistory.slice(0, this.settings.historyLimit);
+                    localStorage.setItem('bible-history', JSON.stringify(this.readingHistory));
+                }
+                
+                if (this.settings.notifications) {
+                    this.showToast(`Histórico limitado a ${value} itens`, 'success');
+                }
+            }
+
+            clearAllData() {
+                const confirmed = confirm('⚠️ ATENÇÃO!\n\nEsta ação irá apagar TODOS os seus dados:\n• Histórico de leitura\n• Versículos favoritos\n• Configurações personalizadas\n\nDeseja continuar?');
+                
+                if (confirmed) {
+                    // Limpar localStorage
+                    localStorage.removeItem('bible-history');
+                    localStorage.removeItem('bible-favorites');
+                    localStorage.removeItem('bible-settings');
+                    localStorage.removeItem('bible-theme');
+                    
+                    // Resetar variáveis
+                    this.readingHistory = [];
+                    this.favorites = new Map();
+                    this.settings = this.loadSettings();
+                    
+                    // Fechar modal e recarregar
+                    this.closeSettings();
+                    this.showToast('Todos os dados foram limpos!', 'success');
+                    
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                }
+            }
+
+            // ===== MODAL SOBRE =====
+            openAbout() {
+                const modal = document.getElementById('aboutModal');
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            closeAbout() {
+                const modal = document.getElementById('aboutModal');
+                modal.classList.remove('show');
+                document.body.style.overflow = '';
+            }
+        }
+
+        // XML da Bíblia (substituir pelo XML completo)
+        const xmlString = `<?xml version="1.0" encoding="UTF-8"?>
+<bible>
+	<book name="Gênesis" abbrev="gn" chapters="50">
+		<c n="1">
+			<v n="1">No princípio criou Deus o céu e a terra.</v>
+			<v n="2">E a terra era sem forma e vazia; e havia trevas sobre a face do abismo; e o Espírito de Deus se movia sobre a face das águas.</v>
+			<v n="3">E disse Deus: Haja luz; e houve luz.</v>
+			<v n="4">E viu Deus que era boa a luz; e fez Deus separação entre a luz e as trevas.</v>
+			<v n="5">E Deus chamou à luz Dia; e às trevas chamou Noite. E foi a tarde e a manhã, o dia primeiro.</v>
+			<v n="6">E disse Deus: Haja uma expansão no meio das águas, e haja separação entre águas e águas.</v>
+			<v n="7">E fez Deus a expansão, e fez separação entre as águas que estavam debaixo da expansão e as águas que estavam sobre a expansão; e assim foi.</v>
+			<v n="8">E chamou Deus à expansão Céus, e foi a tarde e a manhã, o dia segundo.</v>
+			
+		</c>
+	</book>
+</bible>`;
+
+        // Instanciar a aplicação
+        const bibleApp = new BibleApp();
+    </script>
+</body>
+</html>
